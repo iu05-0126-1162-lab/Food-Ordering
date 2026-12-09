@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>Food Ordering and Delivery System</title>
+<meta name="claude:search" content="Food ordering and delivery web app. Customers log in, browse a menu of cards, search and sort it, fill a cart, place orders and track them step by step. An admin dashboard processes the order queue and manages the menu. Orange and dark sidebar look, works on phones and desktops.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+:root{--pri:#FF6B35;--pd:#E5531F;--bg:#F3F4F6;--cd:#fff;--tx:#111827;--mu:#6B7280;--bd:#E5E7EB;--sb:#1F2937;--gr:#10B981;--am:#F59E0B;--bl:#3B82F6;--pu:#8B5CF6;--rd:#EF4444;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0F172A;--cd:#1E293B;--tx:#F1F5F9;--mu:#94A3B8;--bd:#334155;--sb:#0B1220;--pd:#FF8A5C;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0F172A;--cd:#1E293B;--tx:#F1F5F9;--mu:#94A3B8;--bd:#334155;--sb:#0B1220;--pd:#FF8A5C;color-scheme:dark}
+*{box-sizing:border-box}[hidden]{display:none!important}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--tx);font:14px/1.45 'Segoe UI',system-ui,sans-serif}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);background:var(--cd);z-index:10}
+.lg{display:grid;min-height:100dvh}
+.brandp{background:linear-gradient(135deg,#FF8A4C,#E5401F);color:#fff;padding:40px 28px}.brandp h1{margin:0 0 10px;font-size:32px}
+.fm{padding:28px;max-width:440px;width:100%;margin:auto}.fm label{display:block;font-weight:700;margin:14px 0 6px}
+.hint{background:var(--bg);border-radius:12px;padding:10px 14px;margin-top:18px;color:var(--mu);font-size:12px}
+#nav{position:fixed;left:0;right:0;bottom:0;background:var(--sb);display:flex;gap:4px;padding:6px 6px calc(6px + env(safe-area-inset-bottom,0px));z-index:5}
+#nav .brand{display:none}
+#nav button{flex:1;background:none;border:0;color:#D1D5DB;padding:11px 4px;border-radius:10px;font:600 13px inherit;cursor:pointer}
+#nav button.on{background:var(--pri);color:#fff}#nav .out{color:#FCA5A5}
+#hd{position:sticky;top:env(safe-area-inset-top,0px);background:var(--cd);display:flex;justify-content:space-between;align-items:center;padding:14px 16px;border-bottom:1px solid var(--bd);z-index:4;font-size:18px}
+#hd span{font-size:13px;color:var(--mu)}
+#main{padding:14px 14px 90px;max-width:1100px}
+.card{background:var(--cd);border:1px solid var(--bd);border-radius:16px;padding:16px;margin-bottom:14px;box-shadow:0 2px 6px rgba(0,0,0,.05)}
+.btn{background:var(--pri);color:#fff;border:1.5px solid var(--pri);border-radius:12px;padding:10px 16px;font:700 13px inherit;cursor:pointer}
+.btn.o{background:var(--cd);color:var(--pri)}.btn.r{background:var(--rd);border-color:var(--rd);color:#fff}.btn.s{padding:7px 12px}.btn.w{width:100%;margin-top:10px}.btn:disabled{opacity:.4;cursor:default}
+input{font:inherit;padding:10px 12px;border:1px solid var(--bd);border-radius:10px;background:var(--cd);color:var(--tx);width:100%}
+.bar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:12px}.bar input{flex:1;min-width:140px;width:auto}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:14px}.grid .card{margin:0}
+.row{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;flex-wrap:wrap}
+.bdg{color:#fff;font-size:11px;font-weight:700;padding:3px 10px;border-radius:99px}
+h3{margin:8px 0 2px;font-size:16px}small,.mu{color:var(--mu)}
+.av{width:52px;height:52px;border-radius:50%;display:grid;place-items:center;font-size:24px;font-weight:700;background:color-mix(in srgb,currentColor 15%,transparent)}
+.pr{font-size:21px;font-weight:700;color:var(--pd);margin:10px 0}
+.row2{display:flex;gap:8px}.row2 .btn{flex:1}.qn{width:64px}
+.two{display:grid;gap:14px;grid-template-columns:1fr}
+.sc{overflow-x:auto}table{border-collapse:collapse;width:100%;min-width:420px}th{color:var(--mu);font-size:12px;text-align:left;background:var(--bg)}th,td{padding:10px;border-bottom:1px solid var(--bd)}.ac{white-space:nowrap}
+.sr{display:flex;justify-content:space-between;margin:8px 0}.tot{font-size:20px;color:var(--pd);border-top:1px solid var(--bd);padding-top:10px}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-bottom:14px}.stats .card{margin:0}.big{font-size:26px;font-weight:700}
+.oc{display:flex;flex-wrap:wrap;gap:14px;justify-content:space-between;background:var(--bg);border-radius:14px;padding:12px 14px;margin-top:10px}
+.trk{display:flex;flex:1;min-width:260px;max-width:440px}.st{flex:1;text-align:center;position:relative;font-size:11px;color:var(--mu)}
+.st i{display:grid;place-items:center;width:24px;height:24px;margin:0 auto 4px;border-radius:50%;background:var(--bd);color:#fff;font-style:normal;position:relative;z-index:1}
+.st:not(:last-child)::after{content:"";position:absolute;top:11px;left:50%;width:100%;height:3px;background:var(--bd)}
+.st.dn i,.st.dn:not(:last-child)::after{background:var(--gr)}.st.cu i{background:var(--pri)}.st.cu{color:var(--tx);font-weight:700}
+#toast{position:fixed;top:calc(10px + env(safe-area-inset-top,0px));left:50%;transform:translateX(-50%);color:#fff;padding:10px 18px;border-radius:99px;font-weight:700;z-index:20;max-width:90%}
+@media(min-width:800px){
+.lg{grid-template-columns:1fr 1fr}.brandp{display:grid;align-content:center;padding:60px}.brandp h1{font-size:42px}
+#nav{top:0;bottom:0;right:auto;width:220px;flex-direction:column;padding:24px 14px}
+#nav .brand{display:block;color:#fff;font-weight:700;font-size:19px;margin-bottom:22px}#nav .brand small{display:block;color:#FF9A6C;font-weight:400;font-size:13px}
+#nav button{text-align:left;padding:12px 16px}#nav .out{margin-top:auto;background:var(--rd);color:#fff}
+#shell{margin-left:220px}#main{padding-bottom:30px}.two{grid-template-columns:1fr 300px}}
+</style></head>
+<body>
+<div id="toast" hidden></div>
+<div id="login" class="lg"></div>
+<div id="app" hidden><nav id="nav"></nav><div id="shell"><div id="hd"></div><div id="main"></div></div></div>
+<script>
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const rs=n=>'Rs '+Math.round(n).toLocaleString('en-US');
+const FEE=100,STEPS=['Placed','Preparing','Out for Delivery','Delivered'];
+const COL={Burgers:'#F97316',Pizza:'#EF4444',Rice:'#F59E0B',Snacks:'#3B82F6',Drinks:'#14B8A6'};
+const SC={Placed:'var(--am)',Preparing:'var(--bl)','Out for Delivery':'var(--pu)',Delivered:'var(--gr)',Cancelled:'var(--rd)'};
+
+/* ---------- database (saved in this browser) ---------- */
+const K='food-ordering-v1';
+function seed(){return{users:[{id:1,name:'Admin',email:'admin@food.com',pw:'admin123',role:'admin'},{id:2,name:'Ali',email:'ali@food.com',pw:'1234',role:'customer'}],
+menu:[[1,'Zinger Burger','Burgers',450],[2,'Beef Burger','Burgers',550],[3,'Chicken Pizza','Pizza',1200],[4,'Fajita Pizza','Pizza',1300],[5,'Chicken Biryani','Rice',350],[6,'Fries','Snacks',200],[7,'Cold Drink','Drinks',100],[8,'Fresh Juice','Drinks',250]].map(([id,name,cat,price])=>({id,name,cat,price})),
+orders:[],dq:[{n:'Bilal',p:'0300-1111111'},{n:'Usman',p:'0301-2222222'},{n:'Hamza',p:'0302-3333333'}],nm:9,no:1,nu:3}}
+let S=null;try{S=JSON.parse(localStorage.getItem(K))}catch(e){}if(!S)S=seed();
+const save=()=>{try{localStorage.setItem(K,JSON.stringify(S))}catch(e){}};
+
+/* ---------- data structures ---------- */
+class CartNode{constructor(item,qty){this.item=item;this.qty=qty;this.next=null}}
+class Cart{ // LINKED LIST
+ constructor(){this.head=null}
+ add(item,q){let c=this.head,last=null;while(c){if(c.item.id==item.id){c.qty+=q;return}last=c;c=c.next}const n=new CartNode(item,q);if(last)last.next=n;else this.head=n}
+ remove(id){let c=this.head,p=null;while(c){if(c.item.id==id){if(p)p.next=c.next;else this.head=c.next;return}p=c;c=c.next}}
+ change(id,d){for(let c=this.head;c;c=c.next)if(c.item.id==id){c.qty+=d;if(c.qty<=0)this.remove(id);return}}
+ toArray(){const a=[];for(let c=this.head;c;c=c.next)a.push({id:c.item.id,name:c.item.name,price:c.item.price,qty:c.qty});return a}
+ total(){return this.toArray().reduce((s,x)=>s+x.price*x.qty,0)}
+ qty(){return this.toArray().reduce((s,x)=>s+x.qty,0)}
+ clear(){this.head=null}}
+const queue=()=>S.orders.filter(o=>['Placed','Preparing','Out for Delivery'].includes(o.status)); // QUEUE: oldest first
+const stack=()=>S.orders.filter(o=>o.status=='Delivered').reverse(); // STACK: latest first
+function bubblePrice(a){for(let i=0;i<a.length-1;i++)for(let j=0;j<a.length-1-i;j++)if(a[j].price>a[j+1].price)[a[j],a[j+1]]=[a[j+1],a[j]]} // BUBBLE SORT
+function selName(a){for(let i=0;i<a.length-1;i++){let m=i;for(let j=i+1;j<a.length;j++)if(a[j].name.toLowerCase()<a[m].name.toLowerCase())m=j;[a[i],a[m]]=[a[m],a[i]]}} // SELECTION SORT
+function selId(a){for(let i=0;i<a.length-1;i++){let m=i;for(let j=i+1;j<a.length;j++)if(a[j].id<a[m].id)m=j;[a[i],a[m]]=[a[m],a[i]]}}
+function binId(a,id){let l=0,h=a.length-1;while(l<=h){const m=(l+h)>>1;if(a[m].id==id)return m;if(a[m].id<id)l=m+1;else h=m-1}return -1} // BINARY SEARCH
+function lin(a,t){t=t.toLowerCase();const r=[];for(const x of a)if(x.name.toLowerCase().includes(t))r.push(x);return r} // LINEAR SEARCH
+
+/* ---------- state ---------- */
+let U=null,pg='',sm=0,q='',view=null,reg=false,cart=new Cart(),tt;
+function say(m,err){const t=$('toast');t.textContent=m;t.style.background=err?'var(--rd)':'var(--gr)';t.hidden=false;clearTimeout(tt);tt=setTimeout(()=>t.hidden=true,2400)}
+function showAll(){if(sm==1)bubblePrice(S.menu);else if(sm==2)selName(S.menu);else selId(S.menu);view=S.menu}
+const sum=o=>o.items.map(x=>x.qty+'x '+x.name).join(', ');
+const tbl=(h,r)=>`<div class="sc"><table><tr>${h.map(x=>'<th>'+x).join('')}</tr>${r.map(a=>'<tr>'+a.map(c=>`<td${SC[c]?` style="color:${SC[c]};font-weight:700"`:''}>${esc(c)}`).join('')+'</tr>').join('')||'<tr><td colspan="9" class="mu">Nothing here yet</tr>'}</table></div>`;
+
+/* ---------- login ---------- */
+function renderLogin(){const f=reg?'register':'login';
+$('login').innerHTML=`<div class="brandp"><h1>Food Ordering<br>&amp; Delivery System</h1><p>Order your favourite food in a few clicks.</p></div>
+<div class="fm"><h2>${reg?'Create account':'Welcome back'}</h2>${reg?'<label>Name</label><input id="nm">':''}<label>Email</label><input id="em" type="email" autocapitalize="none"><label>Password</label><input id="pw" type="password" onkeydown="if(event.key=='Enter')${f}()">
+<button class="btn w" onclick="${f}()">${reg?'Create Account':'Login'}</button><button class="btn o w" onclick="reg=!reg;renderLogin()">${reg?'Back to Login':'Create New Account'}</button>
+<div class="hint"><b>Demo accounts</b><br>Admin: admin@food.com / admin123<br>Customer: ali@food.com / 1234</div></div>`}
+function login(){const e=$('em').value.trim().toLowerCase(),p=$('pw').value;let f=null;
+for(const u of S.users)if(u.email==e&&u.pw==p){f=u;break} // linear search in users
+if(!f){say('Wrong email or password',1);return}
+U=f;cart=new Cart();pg=U.role=='admin'?'Dashboard':'Menu';sm=0;q='';showAll();render()}
+function register(){const n=$('nm').value.trim(),e=$('em').value.trim().toLowerCase(),p=$('pw').value;
+if(!n||!e||!p){say('Please fill all fields',1);return}
+if(S.users.some(u=>u.email==e)){say('This email already exists',1);return}
+S.users.push({id:S.nu++,name:n,email:e,pw:p,role:'customer'});save();reg=false;renderLogin();say('Account created. Now login.')}
+function logout(){U=null;render()}
+function go(p){pg=p;render();scrollTo(0,0)}
+
+/* ---------- customer pages ---------- */
+const card=m=>{const c=COL[m.cat]||'var(--pu)';return `<div class="card"><div class="row"><div><span class="bdg" style="background:${c}">${esc(m.cat)}</span><h3>${esc(m.name)}</h3><small>Item ID: ${m.id}</small></div><div class="av" style="color:${c}">${esc(m.name[0].toUpperCase())}</div></div><div class="pr">${rs(m.price)}</div><div class="row2"><input id="q${m.id}" class="qn" type="number" min="1" max="20" value="1"><button class="btn" onclick="addC(${m.id})">Add to Cart</button></div></div>`};
+function pMenu(){return `<div class="bar"><input placeholder="Search name or item ID" value="${esc(q)}" oninput="q=this.value" onkeydown="if(event.key=='Enter')doSearch()"><button class="btn" onclick="doSearch()">Search</button><button class="btn o" onclick="doId()">Find by ID</button></div>
+<div class="bar"><small>Sort by:</small>${['ID','Price (Low-High)','Name (A-Z)'].map((n,i)=>`<button class="btn s ${sm==i?'':'o'}" onclick="sortBy(${i})">${n}</button>`).join('')}<button class="btn s o" onclick="resetM()">Reset</button></div>
+<div class="grid">${view.map(card).join('')||'<p class="mu">No items found</p>'}</div>`}
+function addC(id){const m=S.menu.find(x=>x.id==id),n=Math.max(1,Math.min(20,+$('q'+id).value||1));cart.add(m,n);say(m.name+' added to cart');render()}
+function doSearch(){if(!q.trim()){showAll()}else view=lin(S.menu,q.trim());render()}
+function doId(){const n=parseInt(q);if(isNaN(n)){say('Type an item ID (number)',1);return}selId(S.menu);const i=binId(S.menu,n);view=i<0?[]:[S.menu[i]];if(i<0)say('No item with ID '+n,1);render()}
+function sortBy(i){sm=i;showAll();render()}
+function resetM(){q='';sm=0;showAll();render()}
+function pCart(){const a=cart.toArray(),s=cart.total(),f=a.length?FEE:0;
+return `<div class="two"><div class="card"><h3>Your Cart</h3>${a.length?`<div class="sc"><table><tr><th>Item<th>Qty<th>Price<th>Subtotal<th></tr>${a.map(x=>`<tr><td>${esc(x.name)}<td>${x.qty}<td>${rs(x.price)}<td>${rs(x.price*x.qty)}<td class="ac"><button class="btn o s" onclick="chg(${x.id},-1)">-</button> <button class="btn o s" onclick="chg(${x.id},1)">+</button> <button class="btn r s" onclick="rem(${x.id})">Remove</button></tr>`).join('')}</table></div>`:'<p class="mu">Your cart is empty. Add items from the Menu.</p>'}</div>
+<div class="card"><h3>Order Summary</h3><div class="sr"><span>Subtotal</span><b>${rs(s)}</b></div><div class="sr"><span>Delivery fee</span><b>${rs(f)}</b></div><div class="sr tot"><span>Total</span><b>${rs(s+f)}</b></div><button class="btn w" ${a.length?'':'disabled'} onclick="place()">Place Order</button><p class="mu">Payment: Cash on delivery</p></div></div>`}
+function chg(id,d){cart.change(id,d);render()}
+function rem(id){cart.remove(id);render()}
+function place(){if(!cart.head)return;const o={id:S.no++,uid:U.id,uname:U.name,items:cart.toArray(),total:cart.total()+FEE,status:'Placed',driver:null};
+S.orders.push(o);save();cart.clear();say('Order #'+o.id+' placed successfully');pg='My Orders';render();scrollTo(0,0)}
+const trk=st=>{const i=STEPS.indexOf(st);return `<div class="trk">${STEPS.map((s,k)=>`<div class="st ${k<i||i==3?'dn':k==i?'cu':''}"><i>${k<i||i==3?'&#10003;':''}</i>${s}</div>`).join('')}</div>`};
+function pOrders(){const mine=queue().filter(o=>o.uid==U.id),h=stack().filter(o=>o.uid==U.id);
+return `<div class="card"><div class="row"><h3>Active Orders <small>(Queue: first order is served first)</small></h3><button class="btn r s" onclick="cancelL()">Cancel Latest Order</button></div>${mine.map(o=>`<div class="oc"><div><b>Order #${o.id} &nbsp; ${rs(o.total)}</b><br><small>${esc(sum(o))}</small><br><small>Driver: ${o.driver?esc(o.driver):'not assigned yet'}</small></div>${trk(o.status)}</div>`).join('')||'<p class="mu">No active orders. Choose something tasty from the Menu!</p>'}</div>
+<div class="card"><h3>Order History <small>(Stack: latest order on top)</small></h3>${tbl(['Order #','Items','Total','Driver','Status'],h.map(o=>['#'+o.id,sum(o),rs(o.total),o.driver||'-',o.status]))}</div>`}
+function cancelL(){const l=queue().filter(o=>o.uid==U.id),o=l[l.length-1];
+if(!o||o.status!='Placed'){say("No order can be cancelled (only 'Placed' orders)",1);return}
+o.status='Cancelled';save();say('Order #'+o.id+' cancelled');render()}
+
+/* ---------- admin pages ---------- */
+const H6=['Order #','Customer','Items','Total','Driver','Status'],row6=o=>['#'+o.id,o.uname,sum(o),rs(o.total),o.driver||'-',o.status];
+function pDash(){const qq=queue(),dd=stack(),f=qq[0],rev=dd.reduce((s,o)=>s+o.total,0);
+const lab=!f?'No pending orders':f.status=='Placed'?'Start Preparing #'+f.id:f.status=='Preparing'?'Send to Driver #'+f.id:'Mark Delivered #'+f.id;
+return `<div class="stats">${[['Pending Orders',qq.length,'--am'],['Delivered Orders',dd.length,'--gr'],['Total Revenue',rs(rev),'--pri'],['Menu Items',S.menu.length,'--bl']].map(x=>`<div class="card" style="border-bottom:4px solid var(${x[2]})"><small>${x[0]}</small><div class="big">${x[1]}</div></div>`).join('')}</div>
+<div class="card"><div class="row"><h3>Order Queue <small>(FIFO: first order is processed first)</small></h3><button class="btn s" ${f?'':'disabled'} onclick="adv()">${lab}</button></div>${tbl(H6,qq.map(row6))}</div>
+<div class="card"><h3>Delivered Orders <small>(Stack: latest order on top)</small></h3>${tbl(H6,dd.map(row6))}</div>`}
+function adv(){const f=queue()[0];if(!f)return;
+if(f.status=='Placed'){f.status='Preparing';say('Order #'+f.id+' is being prepared')}
+else if(f.status=='Preparing'){const d=S.dq.shift();S.dq.push(d);f.driver=d.n;f.status='Out for Delivery';say('Order #'+f.id+' sent with '+d.n+' ('+d.p+')')}
+else{f.status='Delivered';say('Order #'+f.id+' delivered')}
+save();render()}
+function pAdminMenu(){selId(S.menu);
+return `<div class="two"><div class="card"><h3>Current Menu</h3><div class="sc"><table><tr><th>ID<th>Name<th>Category<th>Price<th></tr>${S.menu.map(m=>`<tr><td>${m.id}<td>${esc(m.name)}<td>${esc(m.cat)}<td>${rs(m.price)}<td><button class="btn r s" onclick="delM(${m.id})">Remove</button></tr>`).join('')}</table></div></div>
+<div class="card"><h3>Add New Item</h3><label>Name</label><input id="an"><label>Category (Burgers, Pizza, Rice, Snacks, Drinks)</label><input id="ac"><label>Price (Rs)</label><input id="ap" type="number" min="1"><button class="btn w" onclick="addM()">Add Item to Menu</button></div></div>`}
+function addM(){const n=$('an').value.trim(),c=$('ac').value.trim(),p=parseFloat($('ap').value);
+if(!n||!c||!(p>0)){say('Enter name, category and a valid price',1);return}
+S.menu.push({id:S.nm++,name:n,cat:c,price:p});save();showAll();say(n+' added to menu');render()}
+function delM(id){S.menu=S.menu.filter(x=>x.id!=id);save();showAll();say('Item removed from menu');render()}
+
+/* ---------- main render ---------- */
+function render(){$('login').hidden=!!U;$('app').hidden=!U;if(!U){renderLogin();return}
+const pages=U.role=='admin'?['Dashboard','Manage Menu']:['Menu','Cart','My Orders'],n=cart.qty();
+$('nav').innerHTML='<div class="brand">Food Ordering<small>&amp; Delivery System</small></div>'+pages.map(p=>`<button class="${p==pg?'on':''}" onclick="go('${p}')">${p}${p=='Cart'&&n?' ('+n+')':''}</button>`).join('')+'<button class="out" onclick="logout()">Logout</button>';
+$('hd').innerHTML=`<b>${pg}</b><span>${esc(U.name)} (${U.role})</span>`;
+$('main').innerHTML=({Menu:pMenu,Cart:pCart,'My Orders':pOrders,Dashboard:pDash,'Manage Menu':pAdminMenu})[pg]()}
+renderLogin();
+</script></body></html>
